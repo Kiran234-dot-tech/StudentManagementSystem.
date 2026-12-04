@@ -1,0 +1,137 @@
+import React from 'react'
+import { useState } from 'react';
+import { useParams } from 'react-router-dom';
+
+import { useNavigate } from "react-router-dom";
+import { updateStudent as updatedStudentAPI} from '../Services/studentServices';
+
+
+// import STUDENTS_DATA from '../data/studentdata'; // no need when Lifting State 
+
+function EditStudent({students,setStudents}) {
+    const navigate = useNavigate();
+    const {sid}=useParams();
+    const selectedStudent = students.find(s => String(s.studentId) === sid);
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(false);
+    
+    const [editstudent,setEditstudent]=useState({
+                                            studentName: selectedStudent?.studentName || "",
+                                            studentEmail: selectedStudent?.studentEmail ||"",
+                                            studentMajor: selectedStudent?.studentMajor || "",
+                                            studentGpa: selectedStudent?.studentGpa ?? ""
+                                            });
+
+    function handleChange(e){
+        setEditstudent((editDetails) => ({ ...editDetails, [e.target.name]: e.target.value }));
+    }
+
+    if(!selectedStudent){
+        return <h1>Student Record Not Found</h1>
+    }
+
+    async function handleSubmit(e){
+        e.preventDefault();
+        setError("");
+        setLoading(true);
+        try{
+            // const response=await fetch(`http://localhost:8080/students/${sid}`,{
+            //     method:"PUT",
+            //     headers:{
+            //         "Content-Type":"application/json"
+            //     },
+            //     body:JSON.stringify(editstudent)
+
+            // });
+
+            // if (!response.ok) {
+            //    throw new Error(`Failed to update student: ${response.status}`);
+            // }
+
+            const updateStudent=await updatedStudentAPI(
+                                                        Number(sid),
+                                                        editstudent
+                                                    );
+
+            // setStudents(prev=>[...prev,updateStudent]); // we are not do like this
+
+            //For PUT, the student already exists, so we need to replace the old student.
+
+            setStudents(prev=>
+                prev.map(student=>
+                    student.studentId===updateStudent.studentId // if cuurent student is same as update student the place tge updated student data
+                    ? updateStudent
+                    :student
+                )
+            )
+            // POST → ADD    → [...prev, newStudent]
+
+            // PUT  → UPDATE → prev.map(...)
+
+            // DELETE → REMOVE → prev.filter(...)
+
+            //after update we need to go autonatically to the Students Page
+
+            navigate('/students');
+        }
+        catch(error){
+            setError(error.message);
+        }
+        finally{
+            setLoading(false);
+        }
+    }
+
+    return (
+        <div>
+            <form onSubmit={handleSubmit}>
+                {error && <p className="text-danger">{error}</p>}
+                <div className='d-flex flex-column row-gap-1'>
+                    <label htmlFor="studentName">Name: </label>
+                    <input type="text" id='studentName' name='studentName' required value={editstudent.studentName} onChange={handleChange} minLength={3} maxLength={50}/> 
+                    <label htmlFor="studentEmail">E-mail: </label>
+                    <input type="email" id='studentEmail' name='studentEmail' value={editstudent.studentEmail} onChange={handleChange}  required
+                                                                            maxLength={100}/> 
+                    <label htmlFor="studentMajor">Course: </label>
+                    <input type="text" id='studentMajor' name='studentMajor'  value={editstudent.studentMajor} onChange={handleChange}  required
+                                minLength={2}
+                                maxLength={50}/> 
+                    <label htmlFor="studentGpa">GPA: </label>
+                    <input
+                        type="number"
+                        id="studentGpa"
+                        name="studentGpa"
+                        required
+                        min={0}
+                        max={10}
+                        value={editstudent.studentGpa}
+                        onChange={handleChange}
+                        step="0.01"
+                    />
+                </div>
+                <button type="submit" disabled={loading}>
+                    {loading ? "Updating Student..." : "Update Student"}
+                </button>
+                <button type='reset' className='btn btn-warning'>Reset Edit</button>
+            </form>
+        </div>
+    )
+}
+
+export default EditStudent
+
+ // complete flow of editing data sed to backend and get the updated data
+ 
+// Edit Form
+//    ↓
+// PUT /students/:sid
+//    ↓
+// Backend updates DB
+//    ↓
+// response.json()
+//    ↓
+// updatedStudent
+//    ↓
+// map() → replace old student
+//    ↓
+// navigate("/students")

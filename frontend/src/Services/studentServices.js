@@ -66,6 +66,10 @@ export async function deleteStudent(studentId) {
     if (!response.ok) {
         throw new Error("Failed to delete student");
     }
+    return;
+    //     return await response.json(); this not correct
+    // Because the backend returned 204 without any JSON data.
+    // Calling response.json() would cause an error similar to: unexpected end of JSON input
 }
 
 // studentService.js = How do I communicate with the backend?

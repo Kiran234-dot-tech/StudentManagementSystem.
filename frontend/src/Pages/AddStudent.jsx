@@ -47,8 +47,12 @@ function AddStudent({students ,setStudents}) {
 
       //create the state for create studdent
       //backnednd may genrate the studentId and it returns the saved student
+      const studentToSend = {
+          ...newStudent,
+          studentGpa: Number(newStudent.studentGpa)
+      };
 
-      const createStudent =await addStudent(newStudent);
+      const createStudent =await addStudent(studentToSend);
 
       setStudents(prev=>[...prev,createStudent]);
 
@@ -98,6 +102,8 @@ function AddStudent({students ,setStudents}) {
             name="studentGpa"
             value={newStudent.studentGpa}
             onChange={handleChange}
+            min={0}
+            max={10}
             step="0.01"
         />
         <button type="submit" className="btn btn-primary mt-5" disabled={loading}>

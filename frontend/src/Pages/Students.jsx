@@ -28,6 +28,7 @@ function Students({students,setStudents}) {
            setStudents(prev=>
               prev.filter(student=> student.studentId!==sid) //returning
            );
+           alert("Deleted Sucessfully");
            
         //    Backend operation succeeds
         //             ↓

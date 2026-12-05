@@ -45,4 +45,9 @@ public class StudentController {
         service.deleteStudent(id);
         return ResponseEntity.noContent().build();
     }
+    @GetMapping("/test-error")
+    public ResponseEntity<?> testError(){
+        service.testServerError();
+        return ResponseEntity.ok().build();
+    }
 }

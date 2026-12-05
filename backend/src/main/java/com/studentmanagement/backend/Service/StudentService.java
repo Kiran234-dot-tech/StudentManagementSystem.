@@ -53,4 +53,7 @@ public class StudentService {
                         ));
         repo.deleteById(id);
     }
+    public void testServerError() {
+        throw new RuntimeException("Testing internal server error");
+    }
 }

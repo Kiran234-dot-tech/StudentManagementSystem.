@@ -2,6 +2,7 @@ package com.studentmanagement.backend.Controller;
 
 import com.studentmanagement.backend.Model.Student;
 import com.studentmanagement.backend.Service.StudentService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,12 +22,8 @@ public class StudentController {
     }
     @GetMapping("/students")
     public ResponseEntity<List<Student>> getAllStudents(){
-        try {
-            List<Student> students = service.getAllStudents();
-            return new ResponseEntity<>(students, HttpStatus.OK);
-        }catch (Exception e){
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+        List<Student> students = service.getAllStudents();
+        return ResponseEntity.ok(students);
     }
     @GetMapping("/students/{id}")
     public ResponseEntity<?> getStudentById(@PathVariable Long id) {
@@ -34,36 +31,18 @@ public class StudentController {
         return ResponseEntity.ok(student);
     }
     @PostMapping("/students")
-    public ResponseEntity<Student> addStudent(@RequestBody Student student){
-       try {
-           Student savedStudent= service.addStudent(student);
-           return  new ResponseEntity<>(savedStudent,HttpStatus.CREATED);
-       } catch (Exception e) {
-           return  new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-       }
+    public ResponseEntity<Student> addStudent(@Valid @RequestBody Student student){
+        Student savedStudent = service.addStudent(student);
+        return new ResponseEntity<>(savedStudent, HttpStatus.CREATED);
     }
     @PutMapping("/students/{id}")
-    public  ResponseEntity<Student> updateStudent(@PathVariable Long id,@RequestBody Student student){
-        try {
-            Student upadatestudent = service.updateStudent(student,id);
-            return new ResponseEntity<>(upadatestudent , HttpStatus.OK);
-        } catch (NoSuchElementException e) {
-            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
-        }
-        catch (Exception e){
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+    public  ResponseEntity<Student> updateStudent(@PathVariable Long id,@Valid @RequestBody Student student){
+        Student updatedStudent = service.updateStudent(student, id);
+        return ResponseEntity.ok(updatedStudent);
     }
     @DeleteMapping("/students/{id}")
     public ResponseEntity<String> deleteStudent(@PathVariable Long id){
-        try {
-            service.deleteStudent(id);
-            return ResponseEntity.noContent().build(); // Successful deletion → 204
-//            return new ResponseEntity<>("Deleted Sucessfully",HttpStatus.OK);
-        } catch (NoSuchElementException e) {
-            return  new ResponseEntity<>("No product Found ",HttpStatus.NOT_FOUND);
-        }catch (Exception e){
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+        service.deleteStudent(id);
+        return ResponseEntity.noContent().build();
     }
 }

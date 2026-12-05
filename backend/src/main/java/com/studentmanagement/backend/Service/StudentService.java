@@ -1,10 +1,9 @@
 package com.studentmanagement.backend.Service;
 
+import com.studentmanagement.backend.Exception.StudentNotFoundException;
 import com.studentmanagement.backend.Model.Student;
 import com.studentmanagement.backend.Repositry.StudentRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -24,7 +23,9 @@ public class StudentService {
 
     public Student getStudentById(Long id) {
         return repo.findById((id))
-                .orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Student not found with id :"+id));
+                .orElseThrow(()->
+                             new StudentNotFoundException("Student Not Found with ID "+id
+                        ));
     }
 
     public Student addStudent(Student student) {
@@ -33,7 +34,10 @@ public class StudentService {
     }
 
     public Student updateStudent(Student student, Long id) {
-        Student existingStudent = repo.findById(id).orElseThrow();
+        Student existingStudent = repo.findById((id))
+                .orElseThrow(()->
+                        new StudentNotFoundException("Student Not Found with ID "+id
+                        ));
         existingStudent.setStudentName(student.getStudentName());
         existingStudent.setStudentEmail(student.getStudentEmail());
         existingStudent.setStudentGpa(student.getStudentGpa());
@@ -43,7 +47,10 @@ public class StudentService {
     }
 
     public void deleteStudent(Long id) {
-        repo.findById(id).orElseThrow();
+        repo.findById((id))
+                .orElseThrow(()->
+                        new StudentNotFoundException("Student Not Found with ID "+id
+                        ));
         repo.deleteById(id);
     }
 }

@@ -56,7 +56,6 @@ function EditStudent({students,setStudents}) {
             // setStudents(prev=>[...prev,updateStudent]); // we are not do like this
 
             //For PUT, the student already exists, so we need to replace the old student.
-
             setStudents(prev=>
                 prev.map(student=>
                     student.studentId===updateStudent.studentId // if cuurent student is same as update student the place tge updated student data
@@ -72,7 +71,11 @@ function EditStudent({students,setStudents}) {
 
             //after update we need to go autonatically to the Students Page
 
-            navigate('/students');
+            navigate('/students', {
+                state: {
+                    success: "Student details updated successfully!"
+                }
+            });
         }
         catch(error){
             setError(error.message);
@@ -85,7 +88,7 @@ function EditStudent({students,setStudents}) {
     return (
         <div>
             <form onSubmit={handleSubmit}>
-                {error && <p className="text-danger">{error}</p>}
+                {error && <p className="alert alert-danger" role='alert'>{error}</p>}
                 <div className='d-flex flex-column row-gap-1'>
                     <label htmlFor="studentName">Name: </label>
                     <input type="text" id='studentName' name='studentName' required value={editstudent.studentName} onChange={handleChange} minLength={3} maxLength={50}/> 
@@ -109,7 +112,7 @@ function EditStudent({students,setStudents}) {
                         step="0.01"
                     />
                 </div>
-                <button type="submit" disabled={loading}>
+                <button type="submit" disabled={loading} className='btn btn-primary'>
                     {loading ? "Updating Student..." : "Update Student"}
                 </button>
                 <button type='reset' className='btn btn-warning'>Reset Edit</button>

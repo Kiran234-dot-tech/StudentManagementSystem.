@@ -12,6 +12,7 @@ function AddStudent({students ,setStudents}) {
 
   const [error,setError]=useState("");
   const [loading, setLoading] = useState(false);
+  const [success , setSuccess] = useState("");
 
 
   function handleChange(e){
@@ -22,6 +23,7 @@ function AddStudent({students ,setStudents}) {
     e.preventDefault();
     setLoading(true);
     setError("");
+    setSuccess("");
 
     try {
       // const response = await fetch(
@@ -53,7 +55,7 @@ function AddStudent({students ,setStudents}) {
       };
 
       const createStudent =await addStudent(studentToSend);
-
+      setSuccess("Student added successfully!");
       setStudents(prev=>[...prev,createStudent]);
 
       setNewStudent({
@@ -83,7 +85,8 @@ function AddStudent({students ,setStudents}) {
 
   return (
     <div className='container mt-4'>
-      {error && <p className="text-danger">{error}</p>}
+      {error && <p className="alert alert-danger" role='alert'>{error}</p>}
+      {success && <p className='alert alert-success' role='alert'>{success}</p>}
       <form onSubmit={handleSubmit}  >
         <label htmlFor="studentName" className="form-label">Name: </label>
         <input type="text" id='studentName' name='studentName' required className="form-control" value={newStudent.studentName} onChange={handleChange} minLength={3} maxLength={50}/>  

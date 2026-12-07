@@ -26,7 +26,7 @@ public class StudentController {
         return ResponseEntity.ok(students);
     }
     @GetMapping("/students/{id}")
-    public ResponseEntity<?> getStudentById(@PathVariable Long id) {
+    public ResponseEntity<Student> getStudentById(@PathVariable Long id) {
         Student student = service.getStudentById(id);
         return ResponseEntity.ok(student);
     }
@@ -41,13 +41,8 @@ public class StudentController {
         return ResponseEntity.ok(updatedStudent);
     }
     @DeleteMapping("/students/{id}")
-    public ResponseEntity<String> deleteStudent(@PathVariable Long id){
+    public ResponseEntity<Void> deleteStudent(@PathVariable Long id){
         service.deleteStudent(id);
         return ResponseEntity.noContent().build();
-    }
-    @GetMapping("/test-error")
-    public ResponseEntity<?> testError(){
-        service.testServerError();
-        return ResponseEntity.ok().build();
     }
 }

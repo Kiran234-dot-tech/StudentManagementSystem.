@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useState } from 'react';
 import { deleteStudent  as deleteStudentAPI} from '../Services/studentServices';
+import { useLocation } from 'react-router-dom';
 
 function Students({students,setStudents}) {
     const navigate=useNavigate();
@@ -8,6 +9,13 @@ function Students({students,setStudents}) {
     const [searchTerm,setSearchTerm]=useState("");
 
     const [selectStudentMajor,setSelectStudentMajor]=useState("ALL");
+    const [success , setSuccess] = useState("");
+    const [error,setError] = useState("");
+    const location = useLocation();
+
+    const [updatesuccess, setUpadteSuccess] = useState(
+        location.state?.success || ""
+    );
 
     function viewDetails(sid){
       navigate(`/students/${sid}`);
@@ -20,15 +28,17 @@ function Students({students,setStudents}) {
     async function deleteStudent(sid){
 
         const result = confirm("Are you sure you want to delete this student?");
-
+        setSuccess("");
+        setError("");
         if (!result) return;
         try{
             await deleteStudentAPI(sid);
+            setSuccess("Student deleted successfully!");
 
-           setStudents(prev=>
-              prev.filter(student=> student.studentId!==sid) //returning
-           );
-           alert("Deleted Sucessfully");
+            setStudents(prev=>
+                prev.filter(student=> student.studentId!==sid) //returning
+            );
+           
            
         //    Backend operation succeeds
         //             ↓
@@ -36,8 +46,7 @@ function Students({students,setStudents}) {
 
         }
         catch(error){
-            console.log(error);
-            alert(error.message);
+            setError(error.message);
         }
         
 
@@ -73,7 +82,13 @@ function Students({students,setStudents}) {
 
     return (
         <div className="container mt-4">
-
+            {error && (
+                <div className="alert alert-danger" role="alert">
+                    {error}
+                </div>
+            )}
+            {success && <div className='alert alert-success' role='alert'>{success}</div>}
+            {updatesuccess && <div className='alert alert-success' role='alert'>{updatesuccess}</div>}
             <h1>Students List</h1>
 
             <input type="text"  className='w-50'

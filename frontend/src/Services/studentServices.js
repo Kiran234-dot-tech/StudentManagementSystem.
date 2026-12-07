@@ -1,24 +1,24 @@
 import API_BASE_URL from "./api";
 
+
+async function handleResponse(response){
+    const data = response.status === 204
+                 ? null
+                 : await response.json();
+    if(!response.ok){
+        throw new Error(data?.message || "Something went wrong");
+    }
+    return data;
+}
 // GET: Fetch all students
 export async function getAllStudents(){
     const response = await fetch(`${API_BASE_URL}/students`);
-
-    if (!response.ok) {
-        throw new Error("Failed to fetch students");
-    }
-
-    return response.json();
+    return handleResponse(response);
 }
 // GET: Fetch student by ID
 export async function getStudentById(studentId) {
     const response = await fetch(`${API_BASE_URL}/students/${studentId}`);
-
-    if (!response.ok) {
-        throw new Error("Failed to fetch student");
-    }
-
-    return response.json();
+    return handleResponse(response);
 }
 
 // POST: Add student
@@ -30,13 +30,7 @@ export async function addStudent(student) {
         },
         body: JSON.stringify(student)
     });
-
-    if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Failed to add student");
-    }
-
-    return response.json();
+    return handleResponse(response);
 }
 
 // PUT: Update student
@@ -48,13 +42,7 @@ export async function updateStudent(studentId, student) {
         },
         body: JSON.stringify(student)
     });
-
-    if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Failed to update student");
-    }
-
-    return response.json();
+    return handleResponse(response);
 }
 
 // DELETE: Delete student
@@ -62,11 +50,7 @@ export async function deleteStudent(studentId) {
     const response = await fetch(`${API_BASE_URL}/students/${studentId}`, {
         method: "DELETE"
     });
-
-    if (!response.ok) {
-        throw new Error("Failed to delete student");
-    }
-    return;
+   return handleResponse(response);
     //     return await response.json(); this not correct
     // Because the backend returned 204 without any JSON data.
     // Calling response.json() would cause an error similar to: unexpected end of JSON input

@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react'
 import { useState } from 'react'
 import { addStudent } from '../Services/studentServices';
-function AddStudent({students ,setStudents}) {
+function AddStudent({students ,setStudents,refetch}) {
 
   const [newStudent, setNewStudent] = useState({
     studentName: "",
@@ -17,10 +17,55 @@ function AddStudent({students ,setStudents}) {
 
   function handleChange(e){
     setNewStudent((prev)=>({...prev,[e.target.name]:  e.target.value}));
+
+    setErrors((prev) =>(
+      {
+        ...prev,[e.target.name]: ""
+      }
+    ))
+  }
+
+  const [errors, setErrors] = useState({});
+
+  function validateForm(){
+    const newErrors = {};
+    const pattern = /^[A-Za-z ]+$/;
+    const name =newStudent.studentName.trim();
+    if(name.length < 3){
+      newErrors.studentName =
+            "Name must contain at least 3 characters.";
+    }
+    else if(!pattern.test(name)){
+      newErrors.studentName =
+              "Name can contain only letters and spaces.";
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if(!emailPattern.test(newStudent.studentEmail.trim())){
+      newErrors.studentEmail =
+            "Please enter a valid email address.";
+    }
+    if(newStudent.studentMajor.trim() === ""){
+      newErrors.studentMajor =
+            "Student major is required.";
+    }
+    const gpa = Number(newStudent.studentGpa);
+    if(newStudent.studentGpa === "" || gpa < 0 || gpa >10){
+      newErrors.studentGpa =
+            "GPA must be between 0 and 10.";
+    }
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0; // if true no errors retured otherwise errors
   }
 
   async function handleSubmit(e){
     e.preventDefault();
+
+    if(!validateForm()){
+      return;
+    }
     setLoading(true);
     setError("");
     setSuccess("");
@@ -55,6 +100,8 @@ function AddStudent({students ,setStudents}) {
       };
 
       const createStudent =await addStudent(studentToSend);
+      //to fetch latest data from database
+      // await refetch();
       setSuccess("Student added successfully!");
       setStudents(prev=>[...prev,createStudent]);
 
@@ -87,16 +134,33 @@ function AddStudent({students ,setStudents}) {
     <div className='container mt-4'>
       {error && <p className="alert alert-danger" role='alert'>{error}</p>}
       {success && <p className='alert alert-success' role='alert'>{success}</p>}
-      <form onSubmit={handleSubmit}  >
+
+      <form onSubmit={handleSubmit} noValidate>
+
         <label htmlFor="studentName" className="form-label">Name: </label>
         <input type="text" id='studentName' name='studentName' required className="form-control" value={newStudent.studentName} onChange={handleChange} minLength={3} maxLength={50}/>  
+        {errors.studentName && (
+              <p className="text-danger">
+                  {errors.studentName}
+              </p>
+          )}
 
         <label htmlFor="studentEmail" className="form-label">E-mail: </label> 
         <input type="email" id='studentEmail' name='studentEmail' required className="form-control" value={newStudent.studentEmail} onChange={handleChange} 
-    maxLength={100}/> 
+         maxLength={100}/> 
+        {errors.studentEmail && (
+              <p className="text-danger">
+                  {errors.studentEmail}
+              </p>
+          )}
 
         <label htmlFor="studentMajor" className="form-label">Course: </label> 
         <input type="text" id='studentMajor' name='studentMajor' required className="form-control" value={newStudent.studentMajor} onChange={handleChange}/>
+        {errors.studentMajor && (
+              <p className="text-danger">
+                  {errors.studentMajor}
+              </p>
+          )} <br />
 
         <label htmlFor="studentGpa" className="form-label">GPA: </label> 
         <input
@@ -108,7 +172,14 @@ function AddStudent({students ,setStudents}) {
             min={0}
             max={10}
             step="0.01"
-        />
+            required
+        /> 
+        {errors.studentGpa && (
+              <p className="text-danger">
+                  {errors.studentGpa}
+              </p>
+          )} <br />
+
         <button type="submit" className="btn btn-primary mt-5" disabled={loading}>
             {loading ? "Adding Student..." : "Add Student"}
         </button>

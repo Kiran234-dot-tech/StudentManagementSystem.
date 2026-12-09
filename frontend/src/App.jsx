@@ -8,7 +8,6 @@ import Students from './Pages/Students'
 import AddStudent from './Pages/AddStudent'
 import StudentDetails from './Pages/StudentDetails'
 import EditStudent from './Pages/EditStudent'
-import STUDENTS_DATA from './data/studentdata'
 
 import useFecth from './Hooks/useFecth'
 
@@ -18,7 +17,8 @@ function App() {
         data: students,
         setData: setStudents,
         loading,
-        error
+        error,
+        refetch
     } = useFecth(getAllStudents);
 
 
@@ -27,19 +27,27 @@ function App() {
     //     setStudents(data);
     // }
 
-    // This copies the fetched data into the shared state used by your CRUD pages.
-    useEffect(() => {
-        if (students) {
-            setStudents(students);   
-        }
-    }, [students]);
-
     if (loading) {
-        return <h1>Data Loading....</h1>;
+        return (
+          <div className='text-center'>
+            {/* //spinner */}
+            <div className='spinner-border text-primary' role='status'>
+               <span className='visually-hidden'>
+                 Loading...
+               </span>
+            </div>
+            <p className="mt-2">Loading students...</p>
+          </div>
+        )
     }
 
     if (error !== "") {
-        return <h1>{error}</h1>;
+        return (
+          <div className='alert alert-danger mt-4' role='alert'>
+            <h4 className="alert-heading">Unable to load students!</h4>
+            <p>{error}</p>
+          </div>
+        )
     }
     
   return (
@@ -52,10 +60,10 @@ function App() {
           <Route path='/' element={<Navigate to='/home' replace />} />
 
           <Route path='/home'  element={<Home/>} ></Route>
-          <Route path='/students' element={<Students students={students} setStudents={setStudents}/>}></Route>
-          <Route path='/students/:sid' element={<StudentDetails students={students} />}></Route>
-          <Route path='/add-student' element={<AddStudent students={students} setStudents={setStudents}/>}></Route>
-          <Route path='/students/edit/:sid' element={<EditStudent students={students} setStudents={setStudents}/>}></Route>
+          <Route path='/students' element={<Students students={students} setStudents={setStudents} refetch={refetch}/>}></Route>
+          <Route path='/students/:sid' element={<StudentDetails students={students} refetch={refetch} />}></Route>
+          <Route path='/add-student' element={<AddStudent students={students} setStudents={setStudents} refetch={refetch}/>}></Route>
+          <Route path='/students/edit/:sid' element={<EditStudent students={students} setStudents={setStudents} refetch={refetch}/>}></Route>
 
           <Route path='*' element={<h2>404 - Page Not Found</h2>} />
         </Routes>

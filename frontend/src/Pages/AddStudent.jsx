@@ -1,6 +1,10 @@
 import React, { useEffect } from 'react'
 import { useState } from 'react'
 import { addStudent } from '../Services/studentServices';
+import SuccessAlert from '../Component/Reusable componets/SuccessAlert';
+import ErrorAlert from '../Component/Reusable componets/ErrorAlert';
+import LoadingSpinner from '../Component/Reusable componets/LoadingSpinner';
+
 function AddStudent({students ,setStudents,refetch}) {
 
   const [newStudent, setNewStudent] = useState({
@@ -132,8 +136,8 @@ function AddStudent({students ,setStudents,refetch}) {
 
   return (
     <div className='container mt-4'>
-      {error && <p className="alert alert-danger" role='alert'>{error}</p>}
-      {success && <p className='alert alert-success' role='alert'>{success}</p>}
+      {error && <ErrorAlert message={error} />}
+      {success && <SuccessAlert message={success}/>}
 
       <form onSubmit={handleSubmit} noValidate>
 
@@ -181,7 +185,9 @@ function AddStudent({students ,setStudents,refetch}) {
           )} <br />
 
         <button type="submit" className="btn btn-primary mt-5" disabled={loading}>
-            {loading ? "Adding Student..." : "Add Student"}
+            {loading ? 
+            <LoadingSpinner color='light' message="Adding Student..."/> 
+            : "Add Student"}
         </button>
       </form>
     </div>

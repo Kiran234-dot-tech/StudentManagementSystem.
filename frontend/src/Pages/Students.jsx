@@ -1,7 +1,11 @@
 import { useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { deleteStudent  as deleteStudentAPI} from '../Services/studentServices';
 import { useLocation } from 'react-router-dom';
+import SuccessAlert from '../Component/Reusable componets/SuccessAlert';
+import ErrorAlert from '../Component/Reusable componets/ErrorAlert';
+import LoadingSpinner from '../Component/Reusable componets/LoadingSpinner';
+import StudentTable from '../Component/Reusable componets/StudentTable';
 
 function Students({students,setStudents,refetch}) {
     const navigate=useNavigate();
@@ -16,9 +20,19 @@ function Students({students,setStudents,refetch}) {
     const [studentToDelete, setStudentToDelete] = useState(null);
     const [sortOption,setSortOption] = useState("default");
 
+    const [currentPage , setCurrentPage] = useState(1);
+    const [pageSize,setPageSize] = useState(5);
+
+
     const [updatesuccess, setUpadteSuccess] = useState(
         location.state?.success || ""
     );
+    useEffect(() => {
+        if (location.state?.success) {
+            setUpadteSuccess(location.state.success);
+            navigate(location.pathname, { replace: true, state: null });
+        }
+    }, [location, navigate]);
 
     function viewDetails(sid){
       navigate(`/students/${sid}`);
@@ -103,25 +117,52 @@ function Students({students,setStudents,refetch}) {
         }
     })
 
+    //pagaination after sorting
+
+    const totalPages = Math.max(
+                            Math.ceil(sortedStudents.length / pageSize),
+                            1
+                        );
+
+    const startIndex = (currentPage-1)*pageSize; //array indicess
+    const endIndex = startIndex + pageSize;
+
+    const currentStudents =  sortedStudents.slice(startIndex,endIndex);
+
+    //Handle page changes after deleting records.
+    useEffect(()=>{
+        if(currentPage > totalPages){
+            setCurrentPage(Math.max(totalPages , 1));
+        }
+    },[totalPages,currentPage]);
+
+    //navagable page buttons 
+    const pages = Array.from({length : totalPages} ,(_ , index) => index + 1);
+
+    
+
+
     return (
         <div className="container mt-4">
-            {error && (
-                <div className="alert alert-danger" role="alert">
-                    {error}
-                </div>
-            )}
-            {success && <div className='alert alert-success' role='alert'>{success}</div>}
-            {updatesuccess && <div className='alert alert-success' role='alert'>{updatesuccess}</div>}
+            {error && <ErrorAlert message={error}/>}
+            {success && <SuccessAlert message={success}/>}
+            {updatesuccess && <SuccessAlert message={updatesuccess}/>}
             <h1>Students List</h1>
 
             <input type="text"  className='w-50'
                 name='search'
                 value={searchTerm}
                 placeholder="Search student..."
-                onChange={e=> setSearchTerm(e.target.value)}
+                onChange={e=>{
+                     setSearchTerm(e.target.value);
+                     setCurrentPage(1);
+                    }}
             />
 
-            <select value={selectStudentMajor} onChange={(e) => setSelectStudentMajor(e.target.value)}>
+            <select value={selectStudentMajor} onChange={(e) =>{
+                                                        setSelectStudentMajor(e.target.value);
+                                                        setCurrentPage(1);
+                                                }}>
                 <option value="ALL">All Majors</option>
                 {uniqueStudentMajors.map(studentMajor=>(
                     <option key={studentMajor} value={studentMajor}>{studentMajor}</option>
@@ -129,7 +170,11 @@ function Students({students,setStudents,refetch}) {
             </select>
 
             <select value={sortOption}
-                    onChange={(e)=>setSortOption(e.target.value)}
+                    onChange={(e)=>{
+                        setSortOption(e.target.value);
+                        setCurrentPage(1);
+                    }
+                    }
             >
                 <option value="default">Default sort</option>
                 <option value="name-asc">Name (A-Z)</option>
@@ -137,71 +182,14 @@ function Students({students,setStudents,refetch}) {
                 <option value="gpa-asc">GPA (LOW-HIGH)</option>
                 <option value="gpa-desc">GPA (HIGH-LOW)</option>
             </select>
-
-            <table className="table table-hover">
-                <thead>
-                    <tr>
-                        <th scope="col">ID</th>
-                        <th scope="col">Name</th>
-                        <th scope="col">Email</th>
-                        <th scope="col">Major</th>
-                        <th scope="col">GPA</th>
-                        <th scope="col">Actions</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    {
-                        students.length === 0  ? (
-                        <tr>
-                            <td className='text-center' colSpan={6}>
-                                NO Students Found. Add your first student!
-                            </td>
-                        </tr>
-                        )
-                    :
-                    filterStudents.length > 0 ?
-                        sortedStudents.map(student => (
-                            <tr key={student.studentId}>
-                                <td>{student.studentId}</td>
-                                <td>{student.studentName}</td>
-                                <td>{student.studentEmail}</td>
-                                <td>{student.studentMajor}</td>
-                                <td>{student.studentGpa}</td>
-                                <td className='d-flex column-gap-2'>
-                                  <button className='btn btn-primary' onClick={()=>viewDetails(student.studentId)}>View</button>
-                                  <button className='btn btn-warning' onClick={()=>editDetails(student.studentId)}>Edit</button>
-                                  <button className='btn btn-danger' 
-                                  disabled={deletingId !== null}
-
-                                   onClick={()=>setStudentToDelete(student)}>
-                                    {deletingId === student.studentId ?(
-                                            <>
-                                                <span
-                                                    className="spinner-border spinner-border-sm me-2"
-                                                    role="status"
-                                                    aria-hidden="true"
-                                                ></span>
-                                                Deleting...
-                                            </>
-                                        )
-                                    :(
-                                        "Delete"
-                                    )}
-                                    </button>
-                                </td>
-                            </tr>
-                        ))
-                        : 
-                        (<tr>
-                            <td colSpan={6} className='text-center'>
-                                 No matching students found.
-                            </td>
-                        </tr>
-                        )
-                      }
-                </tbody> 
-            </table>
+            {/* Table Displaying */}
+            <StudentTable students={currentStudents}
+                          onView={viewDetails}
+                          onEdit={editDetails}
+                          onDelete={setStudentToDelete}
+                          deletingId={deletingId}
+                          totalStudents={students.length}
+                          />
             {studentToDelete && (
                 <div
                     className="modal show d-block"
@@ -254,13 +242,7 @@ function Students({students,setStudents,refetch}) {
                                 >
                                     {deletingId === studentToDelete.studentId ?
                                     (
-                                        <>
-                                        <span   className='spinner-border spinner-border-sm me-2 ' 
-                                                role='status' 
-                                                aria-hidden="true">
-                                                    Deleting...
-                                        </span>
-                                        </>
+                                        <LoadingSpinner color="light" message="Deleting..."/>
                                     ):(
                                         "Confirm Delete"
                                     )}
@@ -271,8 +253,41 @@ function Students({students,setStudents,refetch}) {
                     </div>
                 </div>
             )}
+            <div className='pagination'>
+                <button onClick={()=>setCurrentPage(prev => prev -1) } className='btn btn-primary m-2'
+                        disabled={currentPage === 1}>
+                    Previous
+                </button> 
+
+                {pages.map((page)=>(
+                    <button key={page} 
+                            className={`btn btn-sm rounded-circle ${
+                                currentPage === page ? 'btn-primary' : 'btn-light'
+                            }`}
+                            onClick={()=>setCurrentPage(page)}>
+                        {page}
+                    </button>
+                ))}
+                <button onClick={()=>setCurrentPage(prev => prev +1)} className='btn btn-primary m-2'
+                        disabled={currentPage === totalPages}>
+                    Next
+                </button> <br />
+
+                <span>Page {currentPage} of {totalPages}</span>
+
+            </div>
         </div>
     );
 }
 
 export default Students;
+
+
+// Why does this work?, when we reset 1 to cuuent page
+// Whenever the user changes either filter:
+// 1. React updates the search/filter state.
+// 2. Current page resets to 1.
+// 3. Filtering runs again.
+// 4. Sorting runs again.
+// 5. Pagination recalculates.
+// 6. The first page of matching students appears.

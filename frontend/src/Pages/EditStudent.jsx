@@ -4,6 +4,8 @@ import { useParams } from 'react-router-dom';
 
 import { useNavigate } from "react-router-dom";
 import { updateStudent as updatedStudentAPI} from '../Services/studentServices';
+import ErrorAlert from '../Component/Reusable componets/ErrorAlert';
+import LoadingSpinner from '../Component/Reusable componets/LoadingSpinner';
 
 
 // import STUDENTS_DATA from '../data/studentdata'; // no need when Lifting State 
@@ -120,7 +122,7 @@ function EditStudent({students,setStudents,refetch}) {
 
             navigate('/students', {
                 state: {
-                    success: "Student details updated successfully!"
+                    success: "Student details updated !"
                 }
             });
         }
@@ -135,7 +137,7 @@ function EditStudent({students,setStudents,refetch}) {
     return (
         <div>
             <form onSubmit={handleSubmit} noValidate>
-                {error && <p className="alert alert-danger" role='alert'>{error}</p>}
+                {error && <ErrorAlert message={error}/>}
                 <div className='d-flex flex-column row-gap-1'>
                     <label htmlFor="studentName">Name: </label>
                     <input type="text"
@@ -202,7 +204,7 @@ function EditStudent({students,setStudents,refetch}) {
 
                 </div>
                 <button type="submit" disabled={loading} className='btn btn-primary m-2 '>
-                    {loading ? "Updating Student..." : "Update Student"}
+                    {loading ? <LoadingSpinner color="primary" message="Updating student..." /> : "Update Student"}
                 </button>
                 <button type='button' className='btn btn-warning mt-2' 
                 onClick={()=>{
